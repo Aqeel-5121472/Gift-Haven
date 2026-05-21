@@ -1,0 +1,29 @@
+# Security: deny access to sensitive files
+<FilesMatch "(^\.|\.sql$|\.md$|composer\.|\.env)">
+    Require all denied
+</FilesMatch>
+
+# Block directory listing
+Options -Indexes
+
+# Default character set
+AddDefaultCharset UTF-8
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# PHP error handling (production: turn display_errors off)
+<IfModule mod_php.c>
+    php_flag display_errors off
+    php_flag session.cookie_httponly on
+</IfModule>
+
+# Enable rewrite for cleaner URLs (optional)
+RewriteEngine On
+RewriteRule ^product/([a-z0-9-]+)/?$ product.php?slug=$1 [L,QSA]
+RewriteRule ^category/([a-z0-9-]+)/?$ shop.php?category=$1 [L,QSA]
